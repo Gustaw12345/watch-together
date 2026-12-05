@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src ws: wss:; style-src 'self'; script-src 'self'"
+    />
+    <title>Watch Together</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ================= HOME ================= -->
+    <section id="home" class="screen">
+      <div class="home-wrap">
+        <h1>🍿 Watch Together</h1>
+        <p class="sub">Movie night with a friend: the movie, your cameras and a chat, straight from one computer to the other.</p>
+
+        <label class="name-row">
+          Your name
+          <input id="nameInput" maxlength="40" placeholder="e.g. Ivana" />
+        </label>
+
+        <div class="cards">
+          <div class="card">
+            <h2>I have the movie</h2>
+            <p>Start hosting, then send your friend the address you'll see.</p>
+            <button id="btnHost" class="big primary">Host</button>
+          </div>
+          <div class="card">
+            <h2>My friend has the movie</h2>
+            <p>Type the address your friend sent you.</p>
+            <input id="addrInput" placeholder="e.g. 85.12.34.56" spellcheck="false" />
+            <button id="btnJoin" class="big primary">Join</button>
+          </div>
+        </div>
+
+        <details class="devices">
+          <summary>Camera &amp; microphone</summary>
+          <div class="device-rows">
+            <label>Camera <select id="camSelect"></select></label>
+            <label>Microphone <select id="micSelect"></select></label>
+          </div>
+        </details>
+        <p id="homeError" class="error hidden"></p>
+        <p class="tip">Tip: use headphones so your microphone doesn't pick up the movie.</p>
+      </div>
+    </section>
+
+    <!-- ================= ROOM ================= -->
+    <section id="room" class="screen hidden">
+      <header class="topbar">
+        <div id="status" class="status">…</div>
+        <div id="addressBox" class="address hidden">
+          <span>Your address:</span>
+          <code id="myAddress">checking…</code>
+          <button id="btnCopyAddr" class="small">Copy</button>
+          <span id="routerState" class="router"></span>
+          <button id="btnHelp" class="link">Friend can't connect?</button>
+        </div>
+        <button id="btnLeave" class="small danger">Leave</button>
+      </header>
+
+      <main class="room-main">
+        <div id="stage" class="stage">
+          <video id="movieLocal" playsinline></video>
+          <video id="movieRemote" playsinline autoplay></video>
+
+          <div id="stageEmpty" class="stage-empty">
+            <p id="stageEmptyText">Choose what to watch:</p>
+            <div id="shareButtons" class="share-buttons">
+              <button id="btnShareFile" class="share">
+                <span class="ico">🎬</span><b>Play a movie file</b><small>Pick a video on this computer. It's streamed to your friend.</small>
+              </button>
+              <button id="btnShareScreen" class="share">
+                <span class="ico">🖥️</span><b>Share screen or window</b><small>For files that won't play above, or anything else (VLC, a browser).</small>
+              </button>
+              <button id="btnShareSync" class="share">
+                <span class="ico">🤝</span><b>We both have the file</b><small>Best picture, no lag. Each plays their own copy, kept in sync.</small>
+              </button>
+            </div>
+            <p id="stageHint" class="hint"></p>
+          </div>
+
+          <div id="controls" class="controls hidden">
+            <button id="btnPlay" class="ctl" title="Play / pause">⏯</button>
+            <input id="seek" type="range" min="0" max="1000" value="0" />
+            <span id="timeLabel" class="time">0:00 / 0:00</span>
+            <span id="stats" class="stats"></span>
+            <label class="vol" title="Movie volume">🔊<input id="volume" type="range" min="0" max="1" step="0.01" value="1" /></label>
+            <select id="quality" title="Picture quality sent to your friend">
+              <option value="low">Smooth (720p)</option>
+              <option value="good" selected>Good (1080p)</option>
+              <option value="best">Best (1080p, fast internet)</option>
+            </select>
+            <button id="btnFullscreen" class="ctl" title="Full screen">⛶</button>
+            <button id="btnStopMovie" class="small danger">Stop</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="cam-tile">
+            <video id="remoteCam" playsinline autoplay></video>
+            <div id="remoteCamOff" class="cam-off">Waiting…</div>
+            <div class="cam-label">
+              <span id="remoteName">Friend</span>
+              <span id="remoteMicOff" class="hidden">🔇</span>
+              <label class="vol small-vol" title="Friend's volume">🔊<input id="friendVolume" type="range" min="0" max="1" step="0.01" value="1" /></label>
+            </div>
+          </div>
+          <div class="cam-tile mine">
+            <video id="localCam" playsinline autoplay muted></video>
+            <div id="localCamOff" class="cam-off hidden">Camera off</div>
+            <div class="cam-label">
+              <span>You</span>
+              <span class="cam-buttons">
+                <button id="btnMic" class="small" title="Microphone">🎤 On</button>
+                <button id="btnCam" class="small" title="Camera">📷 On</button>
+                <button id="btnDevices" class="small" title="Choose camera and microphone">⚙</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="chat">
+            <div id="messages" class="messages"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" placeholder="Type a message…" autocomplete="off" maxlength="1000" />
+              <button type="submit" class="small primary">Send</button>
+            </form>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ================= MODALS ================= -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-box">
+        <h3 id="modalTitle"></h3>
+        <div id="modalBody"></div>
+        <div id="modalButtons" class="modal-buttons"></div>
+      </div>
+    </div>
+
+    <input id="fileInput" type="file" accept="video/*,.mkv,.avi,.mov,.m4v,.webm,.mp4" class="hidden" />
+
+    <script src="app.js"></script>
+  </body>
+</html>

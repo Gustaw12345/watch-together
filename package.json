@@ -1,0 +1,57 @@
+{
+  "name": "watch-together",
+  "version": "1.0.0",
+  "description": "Watch a movie with a friend: direct connection by IP, webcams and chat.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis --x64 --publish never"
+  },
+  "author": "Watch Together",
+  "license": "MIT",
+  "dependencies": {
+    "@silentbot1/nat-api": "^0.4.9",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "Watch Together",
+  "build": {
+    "appId": "app.watchtogether.desktop",
+    "productName": "Watch Together",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Watch Together",
+      "artifactName": "WatchTogether-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "WatchTogether-Portable.exe",
+      "unpackDirName": "WatchTogether"
+    }
+  }
+}
