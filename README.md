@@ -45,4 +45,4 @@ npm start                 # run in development
 npm run dist              # build dist/WatchTogether-Portable.exe and WatchTogether-Setup.exe (on Windows)
 ```
 
-GitHub Actions builds both `.exe` files on every push to `main` (download them from the run's *Artifacts*) and attaches them to a Release when you push a tag like `v1.0.0`.
+GitHub Actions builds both `.exe` files on every push to `main` (download them from the run's *Artifacts*) and attaches them automatically to any Release you publish (Releases → Draft a new release → tag `v1.0.0` → Publish).
